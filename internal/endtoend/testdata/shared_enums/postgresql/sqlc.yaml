@@ -1,0 +1,43 @@
+version: "2"
+overrides:
+  go:
+    shared_enums:
+      import: "github.com/sqlc-dev/sqlc/endtoend/shared_enums/postgresql/enums"
+      enums:
+        - mood
+        - size
+        - other.mood
+        - unqueried
+sql:
+  # Writes the enums, all of them, although it only uses some.
+  - engine: postgresql
+    schema: schema.sql
+    queries: queries/owner
+    gen:
+      go:
+        package: owner
+        out: owner
+        sql_package: pgx/v5
+        omit_unused_structs: true
+        output_shared_enums_path: enums
+  # Only refers to them.
+  - engine: postgresql
+    schema: schema.sql
+    queries: queries/reader
+    gen:
+      go:
+        package: reader
+        out: reader
+        sql_package: pgx/v5
+        emit_interface: true
+        emit_pointers_for_null_types: true
+        omit_unused_structs: true
+        overrides:
+          # An override wins over the list.
+          - column: person.custom_mood
+            go_type: string
+          # A type without an import that names a shared enum is the shared one.
+          - column: person.null_mood
+            go_type: {type: NullMood}
+          - column: person.ptr_mood
+            go_type: {type: Mood, pointer: true}

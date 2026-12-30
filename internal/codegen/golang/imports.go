@@ -282,6 +282,10 @@ func buildImports(options *opts.Options, engine string, queries []Query, uses fu
 		}
 	}
 
+	if shared := options.SharedEnums; shared != nil && uses(shared.Qualifier()+".") {
+		pkg[ImportSpec{Path: shared.Import, ID: shared.ImportAlias()}] = struct{}{}
+	}
+
 	// Models package import. When models live in a separate Go package and
 	// any type in this file references a qualified model type, import the
 	// models package under a fixed `models` alias so query files always

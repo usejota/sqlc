@@ -1,2 +1,2 @@
 # package db
-error generating code: omit_unused_structs_except: no table or enum is named "used_tabel"
+error generating code: omit_unused_structs_except: this package has no table or enum named "used_tabel"

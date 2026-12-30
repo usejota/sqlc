@@ -195,6 +195,10 @@ The `gen` mapping supports the following keys:
   - The package name to use for the models file. Defaults to the last element of `output_models_path`, or of `output_models_import` when there is no path.
 - `output_models_emit`:
   - If `false`, don't write a models file, and use the one another `sql` block writes to `output_models_import`. Defaults to `true`.
+- `shared_enums`:
+  - Enums that this package takes from another Go package instead of generating them. A collection with the keys `import` (the import path), `package` (the package name, when it isn't the last element of the path) and `enums` (their names in the database, `schema.name` outside the default schema). Can also be set in the global `overrides`, for every package. An override wins over the list, and one whose type is the bare name of a shared enum, such as `NullMood`, refers to the shared one.
+- `output_shared_enums_path`:
+  - Output directory for the shared enums. Set it on one package, which then writes all the listed enums to `models.go` there, whether or not its queries use them. That package's `emit_json_tags`, `emit_enum_valid_method` and `emit_all_enum_values` apply to them. The packages must agree on `rename` and `initialisms`, which decide the names.
 - `output_querier_file_name`:
   - Customize the name of the querier file. Defaults to `querier.go`.
 - `output_copyfrom_file_name`:

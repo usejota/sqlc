@@ -1,0 +1,13 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: schema.sql
+    queries: query.sql
+    gen:
+      go:
+        package: db
+        out: go
+        shared_enums:
+          import: "github.com/sqlc-dev/sqlc/endtoend/shared_enums_unknown/postgresql/enums"
+          enums: [mood, modo]
+        output_shared_enums_path: enums

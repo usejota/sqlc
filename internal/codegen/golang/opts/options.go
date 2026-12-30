@@ -50,16 +50,20 @@ type Options struct {
 	OmitSqlcVersion              bool              `json:"omit_sqlc_version,omitempty" yaml:"omit_sqlc_version"`
 	OmitUnusedStructs            bool              `json:"omit_unused_structs,omitempty" yaml:"omit_unused_structs"`
 	// Tables and enums that OmitUnusedStructs keeps even when no query uses them.
-	OmitUnusedStructsExcept []string  `json:"omit_unused_structs_except,omitempty" yaml:"omit_unused_structs_except"`
-	BuildTags               string    `json:"build_tags,omitempty" yaml:"build_tags"`
-	Initialisms             *[]string `json:"initialisms,omitempty" yaml:"initialisms"`
+	OmitUnusedStructsExcept []string     `json:"omit_unused_structs_except,omitempty" yaml:"omit_unused_structs_except"`
+	SharedEnums             *SharedEnums `json:"shared_enums,omitempty" yaml:"shared_enums"`
+	// The directory this block writes the shared enums to. Empty when another block does.
+	OutputSharedEnumsPath string    `json:"output_shared_enums_path,omitempty" yaml:"output_shared_enums_path"`
+	BuildTags             string    `json:"build_tags,omitempty" yaml:"build_tags"`
+	Initialisms           *[]string `json:"initialisms,omitempty" yaml:"initialisms"`
 
 	InitialismsMap map[string]struct{} `json:"-" yaml:"-"`
 }
 
 type GlobalOptions struct {
-	Overrides []Override        `json:"overrides,omitempty" yaml:"overrides"`
-	Rename    map[string]string `json:"rename,omitempty" yaml:"rename"`
+	Overrides   []Override        `json:"overrides,omitempty" yaml:"overrides"`
+	Rename      map[string]string `json:"rename,omitempty" yaml:"rename"`
+	SharedEnums *SharedEnums      `json:"shared_enums,omitempty" yaml:"shared_enums"`
 }
 
 func Parse(req *plugin.GenerateRequest) (*Options, error) {
@@ -79,6 +83,12 @@ func Parse(req *plugin.GenerateRequest) (*Options, error) {
 			options.Rename = map[string]string{}
 		}
 		maps.Copy(options.Rename, global.Rename)
+	}
+	if global.SharedEnums != nil {
+		if options.SharedEnums != nil {
+			return nil, fmt.Errorf("invalid options: shared_enums is set both globally and for package %s", options.Package)
+		}
+		options.SharedEnums = global.SharedEnums
 	}
 	return options, nil
 }
@@ -187,6 +197,10 @@ func ValidateOpts(opts *Options) error {
 
 	if len(opts.OmitUnusedStructsExcept) > 0 && !opts.OmitUnusedStructs {
 		return fmt.Errorf("invalid options: omit_unused_structs_except requires omit_unused_structs")
+	}
+
+	if err := validateSharedEnums(opts); err != nil {
+		return err
 	}
 
 	if err := validateModelsOptions(opts); err != nil {
