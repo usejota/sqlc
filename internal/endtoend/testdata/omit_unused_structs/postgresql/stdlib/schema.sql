@@ -67,3 +67,19 @@ CREATE TABLE array_enum_table (
     id      INTEGER PRIMARY KEY,
     value   array_enum[]
 );
+
+CREATE TYPE array_param_enum AS ENUM (
+    'q', 'r'
+);
+CREATE TABLE array_param_enum_table (
+    id      INTEGER PRIMARY KEY,
+    value   array_param_enum NOT NULL
+);
+
+CREATE TYPE array_param_struct_enum AS ENUM (
+    's', 't'
+);
+CREATE TABLE array_param_struct_enum_table (
+    id      INTEGER PRIMARY KEY,
+    value   array_param_struct_enum NOT NULL
+);

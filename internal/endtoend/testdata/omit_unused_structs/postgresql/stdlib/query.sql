@@ -18,3 +18,9 @@ SELECT sqlc.embed(query_sqlc_embed_table) FROM query_sqlc_embed_table WHERE id =
 
 -- name: query_enum_array_table :many
 SELECT * FROM array_enum_table;
+
+-- name: query_enum_array_param :many
+SELECT id FROM array_param_enum_table WHERE value = ANY($1::array_param_enum[]);
+
+-- name: query_enum_array_param_struct :many
+SELECT id FROM array_param_struct_enum_table WHERE id > $1 AND value = ANY($2::array_param_struct_enum[]);

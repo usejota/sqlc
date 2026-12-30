@@ -12,6 +12,65 @@ import (
 	"github.com/lib/pq"
 )
 
+const query_enum_array_param = `-- name: query_enum_array_param :many
+SELECT id FROM array_param_enum_table WHERE value = ANY($1::array_param_enum[])
+`
+
+func (q *Queries) query_enum_array_param(ctx context.Context, dollar_1 []ArrayParamEnum) ([]int32, error) {
+	rows, err := q.db.QueryContext(ctx, query_enum_array_param, pq.Array(dollar_1))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int32
+	for rows.Next() {
+		var id int32
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const query_enum_array_param_struct = `-- name: query_enum_array_param_struct :many
+SELECT id FROM array_param_struct_enum_table WHERE id > $1 AND value = ANY($2::array_param_struct_enum[])
+`
+
+type query_enum_array_param_structParams struct {
+	ID      int32
+	Column2 []ArrayParamStructEnum
+}
+
+func (q *Queries) query_enum_array_param_struct(ctx context.Context, arg query_enum_array_param_structParams) ([]int32, error) {
+	rows, err := q.db.QueryContext(ctx, query_enum_array_param_struct, arg.ID, pq.Array(arg.Column2))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int32
+	for rows.Next() {
+		var id int32
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const query_enum_array_table = `-- name: query_enum_array_table :many
 SELECT id, value FROM array_enum_table
 `
