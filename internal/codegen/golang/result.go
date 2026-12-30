@@ -100,7 +100,7 @@ func buildStructs(req *plugin.GenerateRequest, options *opts.Options) []Struct {
 				addExtraGoStructTags(tags, req, options, column)
 				s.Fields = append(s.Fields, Field{
 					Name:    gotype.StructName(column.Name, options),
-					Type:    columnType(req, options, column),
+					Type:    gotype.ForColumn(req, options, column),
 					Tags:    tags,
 					Comment: column.Comment,
 				})
@@ -245,7 +245,7 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 				Name:           escape(paramName(p)),
 				DBName:         p.Column.GetName(),
 				ParamName:      p.Name,
-				Typ:            qualifyType(paramType(req, options, p.Column), models, qualifier),
+				Typ:            qualifyType(gotype.ForParam(req, options, p.Column), models, qualifier),
 				PqArrays:       usesPqArrays(req.Settings.Engine, sqlpkg),
 				NamedArgs:      namedArgs,
 				ModelQualifier: qualifier,
@@ -306,7 +306,7 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 			gq.Ret = QueryValue{
 				Name:           retName,
 				DBName:         name,
-				Typ:            qualifyType(columnType(req, options, c), models, qualifier),
+				Typ:            qualifyType(gotype.ForColumn(req, options, c), models, qualifier),
 				PqArrays:       usesPqArrays(req.Settings.Engine, sqlpkg),
 				ModelQualifier: qualifier,
 			}
@@ -324,7 +324,7 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 					// Check the type last: it is the only part that is slow to work out.
 					if f.Name != gotype.StructName(columnName(c, i), options) ||
 						!sdk.SameTableName(c.Table, s.Table, req.Catalog.DefaultSchema) ||
-						!goast.Equal(f.Type, columnType(req, options, c)) {
+						!goast.Equal(f.Type, gotype.ForColumn(req, options, c)) {
 						same = false
 						break
 					}
@@ -437,9 +437,9 @@ func columnsToStruct(req *plugin.GenerateRequest, options *opts.Options, name st
 			// A row struct is scanned into, a params struct is passed as
 			// arguments, and a driver can want different types for the two.
 			if useID {
-				f.Type = qualifyType(columnType(req, options, c.Column), models, qualifier)
+				f.Type = qualifyType(gotype.ForColumn(req, options, c.Column), models, qualifier)
 			} else {
-				f.Type = qualifyType(paramType(req, options, c.Column), models, qualifier)
+				f.Type = qualifyType(gotype.ForParam(req, options, c.Column), models, qualifier)
 			}
 		} else {
 			f.Type = qualifyType(goast.NewIdent(c.embed.modelType), models, qualifier)

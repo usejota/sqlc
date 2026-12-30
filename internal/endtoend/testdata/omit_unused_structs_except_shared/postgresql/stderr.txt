@@ -1,2 +1,0 @@
-# package db
-error generating code: omit_unused_structs_except: this package has no table or enum named "mood"

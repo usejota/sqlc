@@ -41,10 +41,7 @@ func Generate(ctx context.Context, req *plugin.GenerateRequest) (*plugin.Generat
 		return nil, err
 	}
 
-	enums, sharedEnums, err := splitSharedEnums(req, options, buildEnums(req, options))
-	if err != nil {
-		return nil, err
-	}
+	enums := buildEnums(req, options)
 	structs := buildStructs(req, options)
 	queries, err := buildQueries(req, options, enums, structs)
 	if err != nil {
@@ -62,7 +59,7 @@ func Generate(ctx context.Context, req *plugin.GenerateRequest) (*plugin.Generat
 		return nil, err
 	}
 
-	return generate(req, options, enums, sharedEnums, structs, queries)
+	return generate(req, options, enums, structs, queries)
 }
 
 func validate(options *opts.Options, enums []Enum, structs []Struct, queries []Query) error {
@@ -92,7 +89,7 @@ func validate(options *opts.Options, enums []Enum, structs []Struct, queries []Q
 	return nil
 }
 
-func generate(req *plugin.GenerateRequest, options *opts.Options, enums, sharedEnums []Enum, structs []Struct, queries []Query) (*plugin.GenerateResponse, error) {
+func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, structs []Struct, queries []Query) (*plugin.GenerateResponse, error) {
 	i := &importer{
 		Options: options,
 		Engine:  req.Settings.Engine,
@@ -128,27 +125,24 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums, sharedE
 
 	output := map[string]string{}
 
-	write := func(name string, imports [][]ImportSpec, file *goast.File) error {
+	execute := func(name, suffix string, build func(name string) *goast.File) error {
+		imports := i.Imports(name)
+		g.Queries = replaceConflictedArg(imports, queries)
+
+		file := build(name)
 		file.Imports = importGroups(imports)
 		code, err := goast.Format(file)
 		if err != nil {
 			fmt.Println(string(code))
 			return fmt.Errorf("source error: %w", err)
 		}
-		output[name] = string(code)
-		return nil
-	}
 
-	execute := func(name, suffix string, build func(name string) *goast.File) error {
-		imports := i.Imports(name)
-		g.Queries = replaceConflictedArg(imports, queries)
-
-		file := build(name)
 		name += suffix
 		if !strings.HasSuffix(name, ".go") {
 			name += ".go"
 		}
-		return write(name, imports, file)
+		output[name] = string(code)
+		return nil
 	}
 
 	dbFileName := "db.go"
@@ -178,12 +172,6 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums, sharedE
 	}
 	if options.ModelsEmitEnabled() {
 		if err := execute(modelsFileName, "", g.modelsFile); err != nil {
-			return nil, err
-		}
-	}
-	if options.OutputSharedEnumsPath != "" {
-		shared := &importer{Options: options, Engine: req.Settings.Engine, Enums: sharedEnums}
-		if err := write(opts.SharedEnumsFile, mergeImports(shared.modelImports()), g.sharedEnumsFile(sharedEnums)); err != nil {
 			return nil, err
 		}
 	}
@@ -327,7 +315,7 @@ func filterUnusedStructs(req *plugin.GenerateRequest, options *opts.Options, enu
 			}
 		}
 		if !found {
-			return nil, nil, fmt.Errorf("omit_unused_structs_except: this package has no table or enum named %q", name)
+			return nil, nil, fmt.Errorf("omit_unused_structs_except: no table or enum is named %q", name)
 		}
 	}
 
