@@ -83,3 +83,11 @@ CREATE TABLE array_param_struct_enum_table (
     id      INTEGER PRIMARY KEY,
     value   array_param_struct_enum NOT NULL
 );
+
+CREATE TYPE generic_enum AS ENUM (
+    'u', 'v'
+);
+CREATE TABLE generic_enum_table (
+    id      INTEGER PRIMARY KEY,
+    value   generic_enum
+);
