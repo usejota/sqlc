@@ -4,8 +4,9 @@ import (
 	"github.com/sqlc-dev/sqlc/internal/codegen/golang/goast"
 )
 
-// renameType replaces the name of the type that t is, or is a slice of or a
-// pointer to, with the result of calling rename on it.
+// renameType replaces the name of the type that t is, or is a slice of, a
+// pointer to or a generic type with arguments of, with the result of calling
+// rename on it.
 func renameType(t goast.Expr, rename func(name goast.Expr) goast.Expr) goast.Expr {
 	switch t := t.(type) {
 	case *goast.Ident, *goast.SelectorExpr:
@@ -16,6 +17,12 @@ func renameType(t goast.Expr, rename func(name goast.Expr) goast.Expr) goast.Exp
 		if t.Len == nil {
 			return goast.SliceOf(renameType(t.Elem, rename))
 		}
+	case *goast.IndexExpr:
+		args := make([]goast.Expr, len(t.Indices))
+		for i, arg := range t.Indices {
+			args[i] = renameType(arg, rename)
+		}
+		return &goast.IndexExpr{X: t.X, Indices: args}
 	}
 	return t
 }

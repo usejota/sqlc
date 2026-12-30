@@ -47,6 +47,11 @@ func TestJSONSchemaGoOptions(t *testing.T) {
 		{"v1 keep list is a string", "v_one.json", v1(`"omit_unused_structs_except": "mood"`), false},
 		{"v2 keep list", "v_two.json", v2(`"omit_unused_structs_except": ["mood"]`), true},
 		{"v2 keep list is a string", "v_two.json", v2(`"omit_unused_structs_except": "mood"`), false},
+		{"v2 shared enums", "v_two.json", v2(`"output_shared_enums_path": "enums", "shared_enums": {"import": "example.com/enums", "package": "enums", "enums": ["mood"]}`), true},
+		{"v2 shared enums without an import", "v_two.json", v2(`"shared_enums": {"enums": ["mood"]}`), false},
+		{"v2 shared enums path is a list", "v_two.json", v2(`"output_shared_enums_path": ["enums"]`), false},
+		{"v2 global shared enums", "v_two.json", `{"version": "2", "overrides": {"go": {"shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}}}`, true},
+		{"v2 global shared enums without a list", "v_two.json", `{"version": "2", "overrides": {"go": {"shared_enums": {"import": "example.com/enums"}}}}`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema, err := os.ReadFile(tc.schema)

@@ -164,6 +164,30 @@
                                             "type": "string"
                                         }
                                     },
+                                    "shared_enums": {
+                                        "type": "object",
+                                        "required": [
+                                            "import",
+                                            "enums"
+                                        ],
+                                        "properties": {
+                                            "import": {
+                                                "type": "string"
+                                            },
+                                            "package": {
+                                                "type": "string"
+                                            },
+                                            "enums": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "output_shared_enums_path": {
+                                        "type": "string"
+                                    },
                                     "overrides": {
                                         "type": "array",
                                         "items": {
@@ -391,6 +415,27 @@
                                         "type": "boolean"
                                     },
                                     "column": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "shared_enums": {
+                            "type": "object",
+                            "required": [
+                                "import",
+                                "enums"
+                            ],
+                            "properties": {
+                                "import": {
+                                    "type": "string"
+                                },
+                                "package": {
+                                    "type": "string"
+                                },
+                                "enums": {
+                                    "type": "array",
+                                    "items": {
                                         "type": "string"
                                     }
                                 }
