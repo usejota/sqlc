@@ -49,8 +49,10 @@ type Options struct {
 	QueryParameterLimit          *int32            `json:"query_parameter_limit,omitempty" yaml:"query_parameter_limit"`
 	OmitSqlcVersion              bool              `json:"omit_sqlc_version,omitempty" yaml:"omit_sqlc_version"`
 	OmitUnusedStructs            bool              `json:"omit_unused_structs,omitempty" yaml:"omit_unused_structs"`
-	BuildTags                    string            `json:"build_tags,omitempty" yaml:"build_tags"`
-	Initialisms                  *[]string         `json:"initialisms,omitempty" yaml:"initialisms"`
+	// Tables and enums that OmitUnusedStructs keeps even when no query uses them.
+	OmitUnusedStructsExcept []string  `json:"omit_unused_structs_except,omitempty" yaml:"omit_unused_structs_except"`
+	BuildTags               string    `json:"build_tags,omitempty" yaml:"build_tags"`
+	Initialisms             *[]string `json:"initialisms,omitempty" yaml:"initialisms"`
 
 	InitialismsMap map[string]struct{} `json:"-" yaml:"-"`
 }
@@ -181,6 +183,10 @@ func ValidateOpts(opts *Options) error {
 	case "", "none", "camel", "pascal", "snake":
 	default:
 		return fmt.Errorf("invalid options: unsupported json_tags_case_style: %q", opts.JsonTagsCaseStyle)
+	}
+
+	if len(opts.OmitUnusedStructsExcept) > 0 && !opts.OmitUnusedStructs {
+		return fmt.Errorf("invalid options: omit_unused_structs_except requires omit_unused_structs")
 	}
 
 	if err := validateModelsOptions(opts); err != nil {

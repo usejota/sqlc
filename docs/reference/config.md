@@ -179,6 +179,8 @@ The `gen` mapping supports the following keys:
   - `camel` for camelCase, `pascal` for PascalCase, `snake` for snake_case or `none` to use the column name in the DB. Defaults to `none`.
 - `omit_unused_structs`:
   - If `true`, sqlc won't generate table and enum structs that aren't used in queries for a given package. Defaults to `false`.
+- `omit_unused_structs_except`:
+  - A list of tables and enums, by their names in the database, that `omit_unused_structs` keeps even when no query uses them. A table also keeps the enums of its columns. Write `schema.name` for one outside the default schema.
 - `output_batch_file_name`:
   - Customize the name of the batch file. Defaults to `batch.go`.
 - `output_db_file_name`:
@@ -466,6 +468,8 @@ Each mapping in the `packages` collection has the following keys:
   - `camel` for camelCase, `pascal` for PascalCase, `snake` for snake_case or `none` to use the column name in the DB. Defaults to `none`.
 - `omit_unused_structs`:
   - If `true`, sqlc won't generate table and enum structs that aren't used in queries for a given package. Defaults to `false`.
+- `omit_unused_structs_except`:
+  - A list of tables and enums, by their names in the database, that `omit_unused_structs` keeps even when no query uses them. A table also keeps the enums of its columns. Write `schema.name` for one outside the default schema.
 - `output_batch_file_name`:
   - Customize the name of the batch file. Defaults to `batch.go`.
 - `output_db_file_name`:

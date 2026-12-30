@@ -1,0 +1,15 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: schema.sql
+    queries: query.sql
+    gen:
+      go:
+        package: db
+        out: go
+        sql_package: pgx/v5
+        omit_unused_structs: true
+        omit_unused_structs_except:
+          - kept_enum
+          - other.kept_enum
+          - kept_table

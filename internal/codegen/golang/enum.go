@@ -3,6 +3,8 @@ package golang
 import (
 	"strings"
 	"unicode"
+
+	"github.com/sqlc-dev/sqlc/internal/plugin"
 )
 
 type Constant struct {
@@ -12,6 +14,8 @@ type Constant struct {
 }
 
 type Enum struct {
+	// Type is the name of the enum in the database.
+	Type      *plugin.Identifier
 	Name      string
 	Comment   string
 	Constants []Constant
