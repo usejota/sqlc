@@ -15,7 +15,6 @@ import (
 	"google.golang.org/grpc"
 
 	"github.com/sqlc-dev/sqlc/internal/codegen/golang"
-	golangopts "github.com/sqlc-dev/sqlc/internal/codegen/golang/opts"
 	genjson "github.com/sqlc-dev/sqlc/internal/codegen/json"
 	"github.com/sqlc-dev/sqlc/internal/compiler"
 	"github.com/sqlc-dev/sqlc/internal/config"
@@ -204,7 +203,6 @@ func (g *generator) ProcessResult(ctx context.Context, combo config.CombinedSett
 		files[file.Name] = string(file.Contents)
 	}
 	g.m.Lock()
-	defer g.m.Unlock()
 
 	// out is specified by the user, not a plugin
 	absout := filepath.Join(g.dir, out)
@@ -227,17 +225,6 @@ func (g *generator) ProcessResult(ctx context.Context, combo config.CombinedSett
 	}
 
 	for n, source := range files {
-		if sql.Gen.Go != nil && n == golangopts.SharedEnumsFile {
-			filename := filepath.Join(g.dir, sql.Gen.Go.OutputSharedEnumsPath, "models.go")
-			if strings.Contains(filename, "..") {
-				return fmt.Errorf("invalid file output path: %s", filename)
-			}
-			if _, found := g.output[filename]; found {
-				return fmt.Errorf("more than one package writes %s", filename)
-			}
-			g.output[filename] = source
-			continue
-		}
 		if modelsFileName != "" && n == modelsFileName {
 			// Models file routed to a separate package directory.
 			if strings.Contains(modelsAbsfile, "..") {
@@ -261,6 +248,7 @@ func (g *generator) ProcessResult(ctx context.Context, combo config.CombinedSett
 		}
 		g.output[filename] = source
 	}
+	g.m.Unlock()
 	return nil
 }
 
