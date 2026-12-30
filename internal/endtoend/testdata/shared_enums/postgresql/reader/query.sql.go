@@ -22,7 +22,7 @@ type CopyPeopleParams struct {
 }
 
 const embedPerson = `-- name: EmbedPerson :one
-SELECT person.id, person.mood, person.last_mood, person.all_moods, person.size, person.other_mood, person.private, person.custom_mood, person.null_mood, person.ptr_mood, 1::int AS one FROM person WHERE id = $1
+SELECT person.id, person.mood, person.last_mood, person.all_moods, person.size, person.other_mood, person.private, person.custom_mood, person.null_mood, person.ptr_mood, person.gen_mood, 1::int AS one FROM person WHERE id = $1
 `
 
 type EmbedPersonRow struct {
@@ -44,13 +44,14 @@ func (q *Queries) EmbedPerson(ctx context.Context, id int32) (EmbedPersonRow, er
 		&i.Person.CustomMood,
 		&i.Person.NullMood,
 		&i.Person.PtrMood,
+		&i.Person.GenMood,
 		&i.One,
 	)
 	return i, err
 }
 
 const getPerson = `-- name: GetPerson :one
-SELECT id, mood, last_mood, all_moods, size, other_mood, private, custom_mood, null_mood, ptr_mood FROM person WHERE id = $1
+SELECT id, mood, last_mood, all_moods, size, other_mood, private, custom_mood, null_mood, ptr_mood, gen_mood FROM person WHERE id = $1
 `
 
 func (q *Queries) GetPerson(ctx context.Context, id int32) (Person, error) {
@@ -67,6 +68,7 @@ func (q *Queries) GetPerson(ctx context.Context, id int32) (Person, error) {
 		&i.CustomMood,
 		&i.NullMood,
 		&i.PtrMood,
+		&i.GenMood,
 	)
 	return i, err
 }

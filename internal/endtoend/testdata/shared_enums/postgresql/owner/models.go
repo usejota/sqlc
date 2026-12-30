@@ -53,6 +53,22 @@ func (ns NullPrivate) Value() (driver.Value, error) {
 	return string(ns.Private), nil
 }
 
+func (e Private) Valid() bool {
+	switch e {
+	case PrivateC,
+		PrivateD:
+		return true
+	}
+	return false
+}
+
+func AllPrivateValues() []Private {
+	return []Private{
+		PrivateC,
+		PrivateD,
+	}
+}
+
 type Person struct {
 	ID         int32
 	Mood       enums.Mood
@@ -64,4 +80,5 @@ type Person struct {
 	CustomMood enums.Mood
 	NullMood   enums.NullMood
 	PtrMood    enums.Mood
+	GenMood    enums.NullMood
 }

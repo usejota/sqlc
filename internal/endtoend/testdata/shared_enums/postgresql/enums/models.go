@@ -51,6 +51,22 @@ func (ns NullMood) Value() (driver.Value, error) {
 	return string(ns.Mood), nil
 }
 
+func (e Mood) Valid() bool {
+	switch e {
+	case MoodSad,
+		MoodHappy:
+		return true
+	}
+	return false
+}
+
+func AllMoodValues() []Mood {
+	return []Mood{
+		MoodSad,
+		MoodHappy,
+	}
+}
+
 type OtherMood string
 
 const (
@@ -91,6 +107,22 @@ func (ns NullOtherMood) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.OtherMood), nil
+}
+
+func (e OtherMood) Valid() bool {
+	switch e {
+	case OtherMoodCalm,
+		OtherMoodAngry:
+		return true
+	}
+	return false
+}
+
+func AllOtherMoodValues() []OtherMood {
+	return []OtherMood{
+		OtherMoodCalm,
+		OtherMoodAngry,
+	}
 }
 
 type Size string
@@ -135,6 +167,22 @@ func (ns NullSize) Value() (driver.Value, error) {
 	return string(ns.Size), nil
 }
 
+func (e Size) Valid() bool {
+	switch e {
+	case SizeSmall,
+		SizeLarge:
+		return true
+	}
+	return false
+}
+
+func AllSizeValues() []Size {
+	return []Size{
+		SizeSmall,
+		SizeLarge,
+	}
+}
+
 type Unqueried string
 
 const (
@@ -175,4 +223,20 @@ func (ns NullUnqueried) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.Unqueried), nil
+}
+
+func (e Unqueried) Valid() bool {
+	switch e {
+	case UnqueriedA,
+		UnqueriedB:
+		return true
+	}
+	return false
+}
+
+func AllUnqueriedValues() []Unqueried {
+	return []Unqueried{
+		UnqueriedA,
+		UnqueriedB,
+	}
 }

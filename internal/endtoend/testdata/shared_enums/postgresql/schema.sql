@@ -16,5 +16,6 @@ CREATE TABLE person (
     private     private NOT NULL,
     custom_mood mood NOT NULL,
     null_mood   mood,
-    ptr_mood    mood NOT NULL
+    ptr_mood    mood NOT NULL,
+    gen_mood    mood
 );

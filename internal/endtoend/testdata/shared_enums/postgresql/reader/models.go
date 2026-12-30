@@ -5,6 +5,7 @@
 package reader
 
 import (
+	"database/sql"
 	"database/sql/driver"
 	"fmt"
 
@@ -64,4 +65,5 @@ type Person struct {
 	CustomMood string
 	NullMood   enums.NullMood
 	PtrMood    *enums.Mood
+	GenMood    sql.Null[enums.Mood]
 }

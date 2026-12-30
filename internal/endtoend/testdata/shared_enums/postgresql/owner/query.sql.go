@@ -10,7 +10,7 @@ import (
 )
 
 const getPerson = `-- name: GetPerson :one
-SELECT id, mood, last_mood, all_moods, size, other_mood, private, custom_mood, null_mood, ptr_mood FROM person WHERE id = $1
+SELECT id, mood, last_mood, all_moods, size, other_mood, private, custom_mood, null_mood, ptr_mood, gen_mood FROM person WHERE id = $1
 `
 
 func (q *Queries) GetPerson(ctx context.Context, id int32) (Person, error) {
@@ -27,6 +27,7 @@ func (q *Queries) GetPerson(ctx context.Context, id int32) (Person, error) {
 		&i.CustomMood,
 		&i.NullMood,
 		&i.PtrMood,
+		&i.GenMood,
 	)
 	return i, err
 }

@@ -40,6 +40,46 @@ func TestValidateOptions(t *testing.T) {
 			options: `{"package": "db", "omit_unused_structs_except": ["mood"]}`,
 			want:    "invalid options: omit_unused_structs_except requires omit_unused_structs",
 		},
+		{
+			name:    "shared_enums in the package",
+			options: `{"package": "db", "out": "db", "output_shared_enums_path": "enums", "shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}`,
+		},
+		{
+			name:    "shared_enums in the global options",
+			options: `{"package": "db", "out": "db", "output_shared_enums_path": "enums"}`,
+			global:  `{"shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}`,
+		},
+		{
+			name:    "shared_enums in both",
+			options: `{"package": "db", "shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}`,
+			global:  `{"shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}`,
+			want:    "invalid options: shared_enums is set both globally and for package db",
+		},
+		{
+			name:    "shared_enums without an import path",
+			options: `{"package": "db", "shared_enums": {"enums": ["mood"]}}`,
+			want:    "invalid options: shared_enums requires an import path",
+		},
+		{
+			name:    "shared_enums without enums",
+			options: `{"package": "db", "shared_enums": {"import": "example.com/enums"}}`,
+			want:    "invalid options: shared_enums lists no enums",
+		},
+		{
+			name:    "output_shared_enums_path without shared_enums",
+			options: `{"package": "db", "output_shared_enums_path": "enums"}`,
+			want:    "invalid options: output_shared_enums_path requires shared_enums",
+		},
+		{
+			name:    "shared enums written over the queries",
+			options: `{"package": "db", "out": "db", "output_shared_enums_path": "db", "shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}`,
+			want:    "invalid options: output_shared_enums_path must be a directory of its own",
+		},
+		{
+			name:    "shared enums written over the models",
+			options: `{"package": "db", "out": "db", "output_models_path": "models", "output_models_import": "example.com/models", "output_shared_enums_path": "models", "shared_enums": {"import": "example.com/enums", "enums": ["mood"]}}`,
+			want:    "invalid options: output_shared_enums_path must be a directory of its own",
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := parseAndValidate(tc.options, tc.global); got != tc.want {

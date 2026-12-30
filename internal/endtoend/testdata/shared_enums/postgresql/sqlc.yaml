@@ -20,6 +20,9 @@ sql:
         sql_package: pgx/v5
         omit_unused_structs: true
         output_shared_enums_path: enums
+        # These apply to the shared enums too.
+        emit_enum_valid_method: true
+        emit_all_enum_values: true
   # Only refers to them.
   - engine: postgresql
     schema: schema.sql
@@ -41,3 +44,27 @@ sql:
             go_type: {type: NullMood}
           - column: person.ptr_mood
             go_type: {type: Mood, pointer: true}
+          # So is one inside a generic type.
+          - column: person.gen_mood
+            go_type: {import: "database/sql", type: "Null[Mood]"}
+  # Keeps its models in a package of their own.
+  - engine: postgresql
+    schema: schema.sql
+    queries: queries/owner
+    gen:
+      go:
+        package: split
+        out: split
+        sql_package: pgx/v5
+        omit_unused_structs: true
+        output_models_path: split_models
+        output_models_import: "github.com/sqlc-dev/sqlc/endtoend/shared_enums/postgresql/split_models"
+  # Has a schema with only one of the listed enums.
+  - engine: postgresql
+    schema: small_schema.sql
+    queries: queries/small
+    gen:
+      go:
+        package: small
+        out: small
+        sql_package: pgx/v5
