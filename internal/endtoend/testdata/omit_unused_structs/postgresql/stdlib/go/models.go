@@ -135,6 +135,48 @@ func (ns NullArrayParamStructEnum) Value() (driver.Value, error) {
 	return string(ns.ArrayParamStructEnum), nil
 }
 
+type GenericEnum string
+
+const (
+	GenericEnumU GenericEnum = "u"
+	GenericEnumV GenericEnum = "v"
+)
+
+func (e *GenericEnum) Scan(src any) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = GenericEnum(s)
+	case string:
+		*e = GenericEnum(s)
+	default:
+		return fmt.Errorf("unsupported scan type for GenericEnum: %T", src)
+	}
+	return nil
+}
+
+type NullGenericEnum struct {
+	GenericEnum GenericEnum
+	Valid       bool // Valid is true if GenericEnum is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullGenericEnum) Scan(value any) error {
+	if value == nil {
+		ns.GenericEnum, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.GenericEnum.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullGenericEnum) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.GenericEnum), nil
+}
+
 type QueryParamEnumTableEnum string
 
 const (

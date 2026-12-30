@@ -98,6 +98,17 @@ func (q *Queries) query_enum_array_table(ctx context.Context) ([]ArrayEnumTable,
 	return items, nil
 }
 
+const query_enum_in_generic_type = `-- name: query_enum_in_generic_type :one
+SELECT value FROM generic_enum_table WHERE id = $1
+`
+
+func (q *Queries) query_enum_in_generic_type(ctx context.Context, id int32) (sql.Null[GenericEnum], error) {
+	row := q.db.QueryRowContext(ctx, query_enum_in_generic_type, id)
+	var value sql.Null[GenericEnum]
+	err := row.Scan(&value)
+	return value, err
+}
+
 const query_param_enum_table = `-- name: query_param_enum_table :one
 SELECT id, other, value FROM query_param_enum_table WHERE value = $1
 `

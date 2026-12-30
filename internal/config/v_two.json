@@ -158,6 +158,12 @@
                                     "out": {
                                         "type": "string"
                                     },
+                                    "omit_unused_structs_except": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
                                     "overrides": {
                                         "type": "array",
                                         "items": {
@@ -301,12 +307,6 @@
                                 },
                                 "output_shared_enums_path": {
                                     "type": "string"
-                                },
-                                "omit_unused_structs_except": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
                                 }
                             },
                             "json": {

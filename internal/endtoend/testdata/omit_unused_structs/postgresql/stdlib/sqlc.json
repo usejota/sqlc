@@ -7,7 +7,16 @@
       "engine": "postgresql",
       "schema": "schema.sql",
       "queries": "query.sql",
-      "omit_unused_structs": true
+      "omit_unused_structs": true,
+      "overrides": [
+        {
+          "column": "generic_enum_table.value",
+          "go_type": {
+            "import": "database/sql",
+            "type": "Null[GenericEnum]"
+          }
+        }
+      ]
     }
   ]
 }
