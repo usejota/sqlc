@@ -30,6 +30,7 @@ func buildEnums(req *plugin.GenerateRequest, options *opts.Options) []Enum {
 			}
 
 			e := Enum{
+				Type:      &plugin.Identifier{Schema: schema.Name, Name: enum.Name},
 				Name:      gotype.StructName(enumName, options),
 				Comment:   enum.Comment,
 				NameTags:  map[string]string{},

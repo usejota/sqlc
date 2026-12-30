@@ -158,6 +158,12 @@
                                     "out": {
                                         "type": "string"
                                     },
+                                    "omit_unused_structs_except": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
                                     "overrides": {
                                         "type": "array",
                                         "items": {

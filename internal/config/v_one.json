@@ -260,6 +260,12 @@
                     "omit_unused_structs": {
                         "type": "boolean"
                     },
+                    "omit_unused_structs_except": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "rules": {
                         "type": "array",
                         "items": {

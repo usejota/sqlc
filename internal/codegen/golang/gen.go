@@ -49,7 +49,10 @@ func Generate(ctx context.Context, req *plugin.GenerateRequest) (*plugin.Generat
 	}
 
 	if options.OmitUnusedStructs {
-		enums, structs = filterUnusedStructs(enums, structs, queries, options.ModelsTypeQualifier())
+		enums, structs, err = filterUnusedStructs(req, options, enums, structs, queries)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if err := validate(options, enums, structs, queries); err != nil {
@@ -242,7 +245,8 @@ func checkNoTimesForMySQLCopyFrom(queries []Query) error {
 	return nil
 }
 
-func filterUnusedStructs(enums []Enum, structs []Struct, queries []Query, qualifier string) ([]Enum, []Struct) {
+func filterUnusedStructs(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, structs []Struct, queries []Query) ([]Enum, []Struct, error) {
+	qualifier := options.ModelsTypeQualifier()
 	keepTypes := make(map[string]struct{})
 
 	var keep func(t goast.Expr)
@@ -292,6 +296,29 @@ func filterUnusedStructs(enums []Enum, structs []Struct, queries []Query, qualif
 		}
 	}
 
+	for _, name := range options.OmitUnusedStructsExcept {
+		found := false
+		for _, enum := range enums {
+			if namesType(name, enum.Type, req.Catalog.DefaultSchema) {
+				keep(goast.NewIdent(enum.Name))
+				found = true
+			}
+		}
+		for _, st := range structs {
+			if namesType(name, st.Table, req.Catalog.DefaultSchema) {
+				keep(goast.NewIdent(st.Name))
+				// The struct doesn't compile without the enums of its columns.
+				for _, field := range st.Fields {
+					keep(field.Type)
+				}
+				found = true
+			}
+		}
+		if !found {
+			return nil, nil, fmt.Errorf("omit_unused_structs_except: no table or enum is named %q", name)
+		}
+	}
+
 	keepEnums := make([]Enum, 0, len(enums))
 	for _, enum := range enums {
 		_, keep := keepTypes[enum.Name]
@@ -309,5 +336,16 @@ func filterUnusedStructs(enums []Enum, structs []Struct, queries []Query, qualif
 		}
 	}
 
-	return keepEnums, keepStructs
+	return keepEnums, keepStructs, nil
+}
+
+// namesType reports whether name, a "type" or "schema.type" from the
+// configuration, is the table or enum that id identifies. A name without a
+// schema is in the default one.
+func namesType(name string, id *plugin.Identifier, defaultSchema string) bool {
+	schema, typ, ok := strings.Cut(name, ".")
+	if !ok {
+		schema, typ = defaultSchema, name
+	}
+	return id.Schema == schema && id.Name == typ
 }
